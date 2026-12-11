@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hybrid Network Architecture</title>
+<style>html,body{margin:0;width:1600px;height:1000px;background:#fff}</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Arial, sans-serif">
+ <defs>
+  <marker id="a" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,1 L14,7 L0,13 z" fill="#232f3e"/></marker>
+  <marker id="as" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="2" refY="7" orient="auto"><path d="M14,1 L0,7 L14,13 z" fill="#232f3e"/></marker>
+  <marker id="d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,1 L12,6 L0,11 z" fill="#7d8998"/></marker>
+ </defs>
+
+ <!-- ===== ON-PREM ===== -->
+ <rect x="30" y="30" width="460" height="760" rx="14" fill="#f4f4f6" stroke="#5c6670" stroke-width="3"/>
+ <text x="54" y="66" font-size="22" font-weight="800" fill="#232f3e">On-premises data center</text>
+ <text x="54" y="92" font-size="15" fill="#5c6670">172.16.0.0/16 · simulated in its own VPC</text>
+
+ <!-- router -->
+ <rect x="60" y="120" width="400" height="250" rx="10" fill="#fff" stroke="#232f3e" stroke-width="2.5"/>
+ <text x="80" y="152" font-size="20" font-weight="800" fill="#232f3e">Edge router · 172.16.1.10</text>
+ <text x="80" y="182" font-size="15" fill="#232f3e">Ubuntu 24.04</text>
+ <rect x="80" y="198" width="360" height="40" rx="6" fill="#fdecea"/><text x="96" y="224" font-size="16" font-weight="700" fill="#a61b1b">strongSwan · IPsec (2 tunnels)</text>
+ <rect x="80" y="246" width="360" height="40" rx="6" fill="#e8f1fb"/><text x="96" y="272" font-size="16" font-weight="700" fill="#1f5f99">FRR · BGP AS 65000</text>
+ <rect x="80" y="294" width="360" height="40" rx="6" fill="#eaf5e1"/><text x="96" y="320" font-size="16" font-weight="700" fill="#4b6b0f">dnsmasq · DNS for onprem.corp.example</text>
+ <text x="80" y="358" font-size="14" fill="#5c6670">Public IP = Customer Gateway</text>
+
+ <!-- dc01 -->
+ <rect x="60" y="520" width="400" height="150" rx="10" fill="#fff" stroke="#232f3e" stroke-width="2.5"/>
+ <text x="80" y="554" font-size="20" font-weight="800" fill="#232f3e">dc01 server · 172.16.2.10</text>
+ <text x="80" y="584" font-size="15" fill="#232f3e">Private subnet, default route → router</text>
+ <text x="80" y="612" font-size="15" fill="#232f3e">Runs the connectivity, DNS and</text>
+ <text x="80" y="634" font-size="15" fill="#232f3e">failover tests</text>
+ <line x1="260" y1="518" x2="260" y2="374" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+
+ <!-- ===== VPN TUNNELS ===== -->
+ <path d="M462,215 C560,215 590,330 688,330" fill="none" stroke="#d13212" stroke-width="5"/>
+ <path d="M462,270 C560,270 590,385 688,385" fill="none" stroke="#d13212" stroke-width="5" stroke-dasharray="14 8"/>
+ <text x="500" y="182" font-size="17" font-weight="800" fill="#a61b1b">Site-to-Site VPN</text>
+ <text x="500" y="420" font-size="15" fill="#5c6670">2 IPsec tunnels, each with</text>
+ <text x="500" y="440" font-size="15" fill="#5c6670">its own BGP session.</text>
+ <text x="500" y="460" font-size="15" fill="#5c6670">Lose one, BGP moves</text>
+ <text x="500" y="480" font-size="15" fill="#5c6670">traffic to the other.</text>
+
+ <!-- ===== TRANSIT GATEWAY ===== -->
+ <rect x="690" y="250" width="330" height="460" rx="14" fill="#8c4fff"/>
+ <text x="855" y="290" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">Transit Gateway</text>
+ <text x="855" y="316" font-size="15" fill="#e9ddff" text-anchor="middle">AS 64512 · one route table per zone</text>
+
+ <rect x="710" y="336" width="290" height="78" rx="8" fill="#fff"/>
+ <text x="724" y="362" font-size="16" font-weight="800" fill="#232f3e">On-prem table</text>
+ <text x="724" y="390" font-size="15" fill="#2f6b16">→ Shared · Prod · Dev</text>
+
+ <rect x="710" y="424" width="290" height="78" rx="8" fill="#fff"/>
+ <text x="724" y="450" font-size="16" font-weight="800" fill="#232f3e">Shared table</text>
+ <text x="724" y="478" font-size="15" fill="#2f6b16">→ On-prem · Prod · Dev</text>
+
+ <rect x="710" y="512" width="290" height="78" rx="8" fill="#fff"/>
+ <text x="724" y="538" font-size="16" font-weight="800" fill="#232f3e">Prod table</text>
+ <text x="724" y="566" font-size="15" fill="#2f6b16">→ On-prem · Shared  <tspan fill="#c92a2a" font-weight="800">✕ Dev</tspan></text>
+
+ <rect x="710" y="600" width="290" height="78" rx="8" fill="#fff"/>
+ <text x="724" y="626" font-size="16" font-weight="800" fill="#232f3e">Dev table</text>
+ <text x="724" y="654" font-size="15" fill="#2f6b16">→ On-prem · Shared  <tspan fill="#c92a2a" font-weight="800">✕ Prod</tspan></text>
+
+ <!-- ===== AWS VPCs ===== -->
+ <!-- shared -->
+ <rect x="1130" y="30" width="440" height="300" rx="14" fill="#f8faf5" stroke="#7aa116" stroke-width="3"/>
+ <text x="1152" y="64" font-size="20" font-weight="800" fill="#4b6b0f">Shared services VPC · 10.0.0.0/16</text>
+ <rect x="1152" y="84" width="396" height="66" rx="8" fill="#fff" stroke="#7aa116" stroke-width="1.5"/>
+ <text x="1168" y="110" font-size="16" font-weight="700" fill="#232f3e">Route 53 Resolver · inbound</text>
+ <text x="1168" y="136" font-size="14" fill="#5c6670">10.0.1.53 / 10.0.2.53 · on-prem asks AWS</text>
+ <rect x="1152" y="160" width="396" height="66" rx="8" fill="#fff" stroke="#7aa116" stroke-width="1.5"/>
+ <text x="1168" y="186" font-size="16" font-weight="700" fill="#232f3e">Route 53 Resolver · outbound</text>
+ <text x="1168" y="212" font-size="14" fill="#5c6670">onprem.corp.example → 172.16.1.10</text>
+ <rect x="1152" y="236" width="396" height="76" rx="8" fill="#fff" stroke="#7aa116" stroke-width="1.5"/>
+ <text x="1168" y="262" font-size="16" font-weight="700" fill="#232f3e">Private hosted zone</text>
+ <text x="1168" y="288" font-size="14" fill="#5c6670">aws.corp.example · shared with all 3 VPCs</text>
+
+ <!-- prod -->
+ <rect x="1130" y="380" width="440" height="170" rx="14" fill="#eef5fd" stroke="#3b82c4" stroke-width="3"/>
+ <text x="1152" y="414" font-size="20" font-weight="800" fill="#1f5f99">Prod VPC · 10.1.0.0/16</text>
+ <rect x="1152" y="434" width="396" height="96" rx="8" fill="#fff" stroke="#3b82c4" stroke-width="1.5"/>
+ <text x="1168" y="462" font-size="16" font-weight="700" fill="#232f3e">app.prod.aws.corp.example</text>
+ <text x="1168" y="488" font-size="14" fill="#5c6670">10.1.1.10 · no public IP</text>
+ <text x="1168" y="512" font-size="14" fill="#5c6670">Access: EC2 Instance Connect Endpoint</text>
+
+ <!-- dev -->
+ <rect x="1130" y="600" width="440" height="170" rx="14" fill="#fff8ec" stroke="#e8890c" stroke-width="3"/>
+ <text x="1152" y="634" font-size="20" font-weight="800" fill="#a35c00">Dev VPC · 10.2.0.0/16</text>
+ <rect x="1152" y="654" width="396" height="96" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="1168" y="682" font-size="16" font-weight="700" fill="#232f3e">app.dev.aws.corp.example</text>
+ <text x="1168" y="708" font-size="14" fill="#5c6670">10.2.1.10 · no public IP</text>
+ <text x="1168" y="732" font-size="14" fill="#5c6670">Access: EC2 Instance Connect Endpoint</text>
+
+ <!-- attachments -->
+ <path d="M1022,300 C1080,300 1080,180 1128,180" fill="none" stroke="#232f3e" stroke-width="3" marker-start="url(#as)" marker-end="url(#a)"/>
+ <path d="M1022,465 L1128,465" fill="none" stroke="#232f3e" stroke-width="3" marker-start="url(#as)" marker-end="url(#a)"/>
+ <path d="M1022,640 C1080,640 1080,685 1128,685" fill="none" stroke="#232f3e" stroke-width="3" marker-start="url(#as)" marker-end="url(#a)"/>
+
+ <!-- prod/dev blocked -->
+ <line x1="1110" y1="555" x2="1110" y2="595" stroke="#c92a2a" stroke-width="4" stroke-dasharray="6 5"/>
+ <circle cx="1110" cy="575" r="16" fill="#c92a2a"/>
+ <text x="1110" y="582" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">✕</text>
+ <text x="1136" y="581" font-size="15" font-weight="800" fill="#c92a2a">Prod ↔ Dev blocked by route tables, not firewalls</text>
+
+ <!-- ===== MONITORING STRIP ===== -->
+ <rect x="30" y="830" width="1540" height="140" rx="14" fill="#fbf7ef" stroke="#e8890c" stroke-width="2"/>
+ <text x="54" y="866" font-size="18" font-weight="800" fill="#a35c00">Monitoring</text>
+ <rect x="54" y="884" width="460" height="66" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="72" y="912" font-size="16" font-weight="700" fill="#232f3e">Transit Gateway Flow Logs</text>
+ <text x="72" y="936" font-size="14" fill="#5c6670">Every flow, accepted or dropped, to CloudWatch Logs</text>
+ <rect x="560" y="884" width="460" height="66" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="578" y="912" font-size="16" font-weight="700" fill="#232f3e">CloudWatch alarm · TunnelState</text>
+ <text x="578" y="936" font-size="14" fill="#5c6670">Fires if either tunnel goes down</text>
+ <rect x="1066" y="884" width="480" height="66" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="1084" y="912" font-size="16" font-weight="700" fill="#232f3e">SNS · email alert</text>
+ <text x="1084" y="936" font-size="14" fill="#5c6670">Ops hears about it before users do</text>
+ <line x1="514" y1="917" x2="556" y2="917" stroke="#7d8998" stroke-width="2.5" marker-end="url(#d)"/>
+ <line x1="1020" y1="917" x2="1062" y2="917" stroke="#7d8998" stroke-width="2.5" marker-end="url(#d)"/>
+</svg>
+</body></html>

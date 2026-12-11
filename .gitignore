@@ -1,0 +1,11 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Never commit credentials
+.aws/
+*.pem
+*.key
+.env
