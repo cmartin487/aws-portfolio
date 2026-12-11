@@ -1,0 +1,3 @@
+# Keep LF so bash in CloudFormation user data never gets \r (breaks heredocs)
+* text=auto eol=lf
+*.png binary
