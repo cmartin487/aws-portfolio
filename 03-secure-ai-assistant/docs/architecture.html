@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Secure AI Assistant Architecture</title>
+<style>html,body{margin:0;width:1600px;height:1000px;background:#fff}</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Arial, sans-serif">
+ <defs>
+  <marker id="a" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,1 L14,7 L0,13 z" fill="#232f3e"/></marker>
+  <marker id="d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,1 L12,6 L0,11 z" fill="#7d8998"/></marker>
+ </defs>
+
+ <!-- user -->
+ <circle cx="110" cy="180" r="18" fill="#232f3e"/><path d="M84,230 a26,24 0 0 1 52,0 z" fill="#232f3e"/>
+ <text x="110" y="262" font-size="17" font-weight="800" fill="#232f3e" text-anchor="middle">Agency user</text>
+ <text x="110" y="284" font-size="14" fill="#5c6670" text-anchor="middle">or internal app</text>
+
+ <!-- region -->
+ <rect x="230" y="30" width="1350" height="940" rx="14" fill="none" stroke="#7d8998" stroke-width="2" stroke-dasharray="10 8"/>
+ <text x="252" y="62" font-size="17" font-weight="800" fill="#5c6670" letter-spacing="1">AWS REGION · DESIGNED FOR AWS GOVCLOUD (US)</text>
+
+ <!-- VPC -->
+ <rect x="260" y="85" width="510" height="420" rx="12" fill="#f8faf5" stroke="#7aa116" stroke-width="3"/>
+ <text x="282" y="116" font-size="17" font-weight="800" fill="#4b6b0f">Private VPC · no internet gateway · no NAT</text>
+
+ <rect x="290" y="140" width="450" height="160" rx="10" fill="#fff" stroke="#e8890c" stroke-width="2.5"/>
+ <text x="310" y="172" font-size="20" font-weight="800" fill="#232f3e">Assistant function (Lambda)</text>
+ <text x="310" y="200" font-size="15" fill="#232f3e">No public URL · invoke requires IAM</text>
+ <text x="310" y="226" font-size="15" fill="#232f3e">Calls Knowledge Base through the guardrail</text>
+ <text x="310" y="252" font-size="15" fill="#232f3e">Writes an audit record for every question</text>
+ <text x="310" y="278" font-size="15" fill="#232f3e">Blocked input logged only as a SHA-256 hash</text>
+
+ <rect x="290" y="360" width="215" height="120" rx="10" fill="#fff" stroke="#7aa116" stroke-width="2"/>
+ <text x="306" y="390" font-size="16" font-weight="800" fill="#232f3e">Gateway endpoint</text>
+ <text x="306" y="414" font-size="14" fill="#5c6670">DynamoDB</text>
+ <text x="306" y="436" font-size="14" fill="#5c6670">private path to the</text>
+ <text x="306" y="458" font-size="14" fill="#5c6670">audit table</text>
+
+ <rect x="525" y="360" width="215" height="120" rx="10" fill="#fff" stroke="#7aa116" stroke-width="2"/>
+ <text x="541" y="390" font-size="16" font-weight="800" fill="#232f3e">Interface endpoint</text>
+ <text x="541" y="414" font-size="14" fill="#5c6670">bedrock-agent-runtime</text>
+ <text x="541" y="436" font-size="14" fill="#5c6670">PrivateLink</text>
+ <text x="541" y="458" font-size="14" font-weight="700" fill="#1f5f99">FIPS switch</text>
+
+ <line x1="397" y1="302" x2="397" y2="356" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+ <line x1="632" y1="302" x2="632" y2="356" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+
+ <!-- user to lambda -->
+ <line x1="150" y1="210" x2="286" y2="210" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+ <text x="110" y="330" font-size="14" font-weight="700" fill="#a61b1b" text-anchor="middle">IAM-signed invoke</text>
+ <text x="110" y="350" font-size="14" font-weight="700" fill="#a61b1b" text-anchor="middle">only (SigV4)</text>
+
+ <!-- Bedrock -->
+ <rect x="810" y="85" width="740" height="420" rx="12" fill="#f5f0ff" stroke="#8c4fff" stroke-width="3"/>
+ <text x="832" y="116" font-size="17" font-weight="800" fill="#5b2bb5">Amazon Bedrock (managed)</text>
+
+ <rect x="835" y="140" width="330" height="340" rx="10" fill="#8c4fff"/>
+ <text x="855" y="174" font-size="20" font-weight="800" fill="#fff">Guardrail</text>
+ <text x="855" y="208" font-size="15" fill="#fff">✕ Prompt injection</text>
+ <text x="855" y="236" font-size="15" fill="#fff">✕ PII typed in (SSN, passport…)</text>
+ <text x="855" y="264" font-size="15" fill="#fff">✕ Classification markings</text>
+ <text x="875" y="286" font-size="13" fill="#e9ddff">SECRET//NOFORN, (TS//SCI)</text>
+ <text x="855" y="316" font-size="15" fill="#fff">✕ Political advocacy (Hatch Act)</text>
+ <text x="855" y="344" font-size="15" fill="#fff">✕ Hate, violence, misconduct</text>
+ <text x="855" y="380" font-size="15" fill="#fff">● PII masked in answers</text>
+ <text x="855" y="408" font-size="15" fill="#fff">● Grounding check vs. sources</text>
+ <text x="855" y="446" font-size="13" fill="#e9ddff">Encrypted with the customer key</text>
+
+ <rect x="1195" y="140" width="330" height="110" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+ <text x="1213" y="172" font-size="17" font-weight="800" fill="#232f3e">Knowledge Base (RAG)</text>
+ <text x="1213" y="198" font-size="14" fill="#5c6670">Answers only from approved docs</text>
+ <text x="1213" y="222" font-size="14" fill="#5c6670">and cites the source file</text>
+
+ <rect x="1195" y="270" width="330" height="90" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+ <text x="1213" y="302" font-size="17" font-weight="800" fill="#232f3e">S3 Vectors index</text>
+ <text x="1213" y="328" font-size="14" fill="#5c6670">Embeddings · KMS-encrypted</text>
+
+ <rect x="1195" y="380" width="330" height="100" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+ <text x="1213" y="412" font-size="17" font-weight="800" fill="#232f3e">Foundation model</text>
+ <text x="1213" y="438" font-size="14" fill="#5c6670">Claude or Amazon Nova</text>
+ <text x="1213" y="460" font-size="14" fill="#5c6670">In-Region by default</text>
+
+ <line x1="742" y1="420" x2="831" y2="420" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+ <line x1="1167" y1="195" x2="1191" y2="195" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+ <line x1="1360" y1="252" x2="1360" y2="266" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+ <line x1="1167" y1="430" x2="1191" y2="430" stroke="#232f3e" stroke-width="3" marker-end="url(#a)"/>
+
+ <!-- docs bucket -->
+ <rect x="1195" y="560" width="330" height="150" rx="10" fill="#fff" stroke="#7aa116" stroke-width="2.5"/>
+ <text x="1213" y="594" font-size="17" font-weight="800" fill="#232f3e">S3 documents bucket</text>
+ <text x="1213" y="620" font-size="14" fill="#5c6670">Customer-managed KMS key</text>
+ <text x="1213" y="644" font-size="14" fill="#5c6670">TLS-only · no public access</text>
+ <text x="1213" y="668" font-size="14" fill="#5c6670">Versioned · tagged by data class</text>
+ <path d="M1527,635 C1560,635 1560,195 1529,195" fill="none" stroke="#7d8998" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#d)"/>
+ <text x="1568" y="420" font-size="13" fill="#5c6670" transform="rotate(90 1568 420)" text-anchor="middle">ingest</text>
+
+ <!-- partition-aware -->
+ <rect x="260" y="560" width="510" height="150" rx="10" fill="#eef5fd" stroke="#3b82c4" stroke-width="2.5"/>
+ <text x="280" y="594" font-size="17" font-weight="800" fill="#1f5f99">One template, two clouds</text>
+ <text x="280" y="622" font-size="15" fill="#232f3e">Every ARN built from ${AWS::Partition}</text>
+ <text x="280" y="648" font-size="15" fill="#232f3e">arn:aws  →  arn:aws-us-gov, no edits</text>
+ <text x="280" y="674" font-size="15" fill="#232f3e">Lint-clean for us-east-1, us-gov-west-1</text>
+ <text x="280" y="698" font-size="15" fill="#232f3e">and us-gov-east-1</text>
+
+ <!-- eval -->
+ <rect x="810" y="560" width="355" height="150" rx="10" fill="#fff8ec" stroke="#e8890c" stroke-width="2.5"/>
+ <text x="830" y="594" font-size="17" font-weight="800" fill="#a35c00">Evaluation harness</text>
+ <text x="830" y="622" font-size="15" fill="#232f3e">20 graded questions</text>
+ <text x="830" y="648" font-size="15" fill="#232f3e">Accuracy · refusal · PII leakage</text>
+ <text x="830" y="674" font-size="15" fill="#232f3e">Injection · spillage · latency</text>
+
+ <!-- audit strip -->
+ <rect x="260" y="750" width="1290" height="190" rx="12" fill="#fbf7ef" stroke="#e8890c" stroke-width="2"/>
+ <text x="282" y="782" font-size="17" font-weight="800" fill="#a35c00">Security and audit (NIST SP 800-53)</text>
+ <rect x="282" y="800" width="300" height="120" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="298" y="830" font-size="16" font-weight="800" fill="#232f3e">KMS customer key</text>
+ <text x="298" y="856" font-size="14" fill="#5c6670">Auto rotation · encrypts docs,</text>
+ <text x="298" y="878" font-size="14" fill="#5c6670">vectors, audit, logs, trail</text>
+ <text x="298" y="904" font-size="14" font-weight="700" fill="#1f5f99">SC-12 · SC-28</text>
+ <rect x="600" y="800" width="300" height="120" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="616" y="830" font-size="16" font-weight="800" fill="#232f3e">CloudTrail</text>
+ <text x="616" y="856" font-size="14" fill="#5c6670">Log file validation · data events</text>
+ <text x="616" y="878" font-size="14" fill="#5c6670">for every invoke and doc read</text>
+ <text x="616" y="904" font-size="14" font-weight="700" fill="#1f5f99">AU-2 · AU-9 · AU-12</text>
+ <rect x="918" y="800" width="300" height="120" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="934" y="830" font-size="16" font-weight="800" fill="#232f3e">DynamoDB audit table</text>
+ <text x="934" y="856" font-size="14" fill="#5c6670">Q&amp;A, guardrail action, sources</text>
+ <text x="934" y="878" font-size="14" fill="#5c6670">Function can write, never edit</text>
+ <text x="934" y="904" font-size="14" font-weight="700" fill="#1f5f99">AU-3 · AU-11 · CP-9</text>
+ <rect x="1236" y="800" width="294" height="120" rx="8" fill="#fff" stroke="#e8890c" stroke-width="1.5"/>
+ <text x="1252" y="830" font-size="16" font-weight="800" fill="#232f3e">AWS Config</text>
+ <text x="1252" y="856" font-size="14" fill="#5c6670">NIST 800-53 Rev. 5</text>
+ <text x="1252" y="878" font-size="14" fill="#5c6670">conformance pack score</text>
+ <text x="1252" y="904" font-size="14" font-weight="700" fill="#1f5f99">CA-7 · CM-8</text>
+
+ <path d="M397,482 V532 H790 V732 H1068 V796" fill="none" stroke="#7d8998" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#d)"/>
+</svg>
+</body></html>
